@@ -4,6 +4,9 @@
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
+  "mounts": [
+    "source=${localWorkspaceFolder}/../typemf,target=/workspaces/typemf,type=bind,readonly"
+  ],
   "postCreateCommand": "corepack enable && corepack prepare pnpm@latest --activate",
   "forwardPorts": [4321],
   "portsAttributes": {

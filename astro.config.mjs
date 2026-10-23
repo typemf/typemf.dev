@@ -28,7 +28,11 @@ export default defineConfig({
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/typemf/typemf' },
 			],
-			sidebar: [{ label: 'Getting started', slug: 'docs/getting-started' }],
+			sidebar: [
+				{ label: 'Getting started', slug: 'docs/getting-started' },
+				{ label: 'Generator', slug: 'docs/generator' },
+				{ label: 'Annotations', slug: 'docs/annotations' },
+			],
 		}),
 	],
 });

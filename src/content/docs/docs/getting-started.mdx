@@ -30,7 +30,7 @@ import ModelDiagram from '../../../components/ModelDiagram.astro';
 
 4. **Add a generator config**
 
-   Create `typemf-generator.config.json` next to your project. Paths are relative to the config file.
+   Create `library.typemf-generator.json` in your project. Paths are relative to the config file. VS Code opens the file in a form.
 
    ```json
    {
@@ -41,15 +41,15 @@ import ModelDiagram from '../../../components/ModelDiagram.astro';
    }
    ```
 
-   `typescript` is currently the only template set.
+   See [Generator](/docs/generator/) for the fields, options and other template sets.
 
 5. **Run the generator**
 
    ```sh
-   npx typemf-generate
+   npx typemf-generate library.typemf-generator.json
    ```
 
-   Pass a path to use a different config file: `npx typemf-generate path/to/config.json`.
+   Or click **Generate** in the form.
 
 </Steps>
 
