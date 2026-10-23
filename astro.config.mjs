@@ -25,6 +25,9 @@ export default defineConfig({
 				{ tag: 'meta', attrs: { name: 'twitter:image', content: 'https://typemf.dev/og-image.png' } },
 			],
 			customCss: ['./src/styles/theme.css'],
+			components: {
+				SocialIcons: './src/components/SocialIcons.astro',
+			},
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/typemf/typemf' },
 			],

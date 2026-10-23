@@ -1,0 +1,37 @@
+---
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+
+// The docs pages of the sidebar as header links, so they are reachable from the splash page too,
+// which has no sidebar.
+const links = Astro.locals.starlightRoute.sidebar.filter((entry) => entry.type === 'link');
+---
+
+<nav aria-label="Docs" class="sl-flex">
+	{
+		links.map(({ label, href, isCurrent }) => (
+			<a href={href} aria-current={isCurrent ? 'page' : undefined}>
+				{label}
+			</a>
+		))
+	}
+</nav>
+<Default />
+
+<style>
+	nav {
+		gap: 1.25rem;
+		align-items: center;
+		margin-inline-end: 0.5rem;
+	}
+	a {
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	a:hover,
+	a[aria-current='page'] {
+		color: var(--sl-color-white);
+	}
+</style>
