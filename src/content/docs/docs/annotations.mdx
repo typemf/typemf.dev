@@ -1,6 +1,6 @@
 ---
 title: Annotations
-description: The EAnnotations the typescript template set reads from a .ecore file - documentation, operation bodies, custom getters and setters, data type mappings and imports.
+description: The EAnnotations the typescript template set reads from a .ecore file - documentation, operation bodies, custom getters, setters and unset bodies, data type mappings and imports.
 ---
 
 The `typescript` template set reads `EAnnotation` details from the `.ecore` file. In the file, an annotation looks like this:
@@ -19,7 +19,7 @@ The `typescript` template set reads `EAnnotation` details from the `.ecore` file
 | `https://typemf.dev/generator`         | `body`                          | operation                    | TypeScript method body                     |
 | `https://typemf.dev/generator`         | `dispatch`                      | overloaded operation         | condition that selects this overload       |
 | `https://typemf.dev/generator`         | `type`                          | data type                    | TypeScript type the data type maps to      |
-| `https://typemf.dev/generator/feature` | `get`, `set`                    | structural feature           | custom getter and setter body              |
+| `https://typemf.dev/generator/feature` | `get`, `set`, `unset`           | structural feature           | custom getter, setter and `eUnset` body    |
 | `https://typemf.dev/generator/import`  | `type`, `from`, `internal-from` | data type, operation, feature | symbol to import and where from           |
 
 Values are used as written, without checks. An empty value counts as missing.
@@ -36,14 +36,21 @@ Values are used as written, without checks. An empty value counts as missing.
 
 Operations of the same name in a class become one TypeScript method with an overload signature each. The implementation runs the body of the overload whose condition matches the arguments. The generator derives the conditions from the parameters: a missing parameter must be `undefined`, and where the overloads differ in a parameter's type, that type must be a primitive with a runtime test such as `typeof x === 'string'`. If it can't derive a condition, set `dispatch` on the overload: a TypeScript condition over the parameter names. If no overload has a body, two overloads get the same condition, or a condition can't be derived, the method throws when called.
 
-## Custom getters and setters
+## Custom getters, setters and unset
 
-`get` and `set` replace the generated getter and setter of a feature. The setter's parameter is `value`.
+`get` and `set` replace the generated getter and setter of a feature. The setter's parameter is `value`. `unset` replaces the feature's case in the generated `eUnset`.
 
 - A feature with only `get` has no stored value. The getter's result is cached until the model changes. For a many-valued feature, the getter returns a read-only list.
 - A feature with `get` and `set` is not cached. If one of the bodies uses `this._<feature name>`, the class gets that field to store the value.
-- A many-valued feature has no setter, so `set` on it is ignored.
-- A custom setter replaces the generated notification logic too; sending notifications is up to the body.
+- A many-valued feature has no setter, and is unset by clearing its list, so `set` and `unset` on it are ignored.
+- A custom setter or unset body replaces the generated notification logic too; sending notifications is up to the body. Hand them over with `this.eAddNotification(…)`: the body runs as one operation, so they are delivered after its last change, together with those of the other objects it changes. `this.eNotify(…)` delivers at once, even in the middle of an operation.
+- The unset body of Ecore's own `eType` calls its setter, as EMF's hand-written `unsetEType()` does, so `eUnset` notifies the setter's `SET` to `undefined`:
+
+```xml
+<eAnnotations source="https://typemf.dev/generator/feature">
+  <details key="unset" value="this.setEType(undefined);"/>
+</eAnnotations>
+```
 
 ## Data types
 
