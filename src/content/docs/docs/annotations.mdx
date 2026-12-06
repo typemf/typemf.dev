@@ -18,6 +18,7 @@ The `typescript` template set reads `EAnnotation` details from the `.ecore` file
 | `https://typemf.dev/generator`         | `documentation`                 | any element                  | TSDoc comment                              |
 | `https://typemf.dev/generator`         | `body`                          | operation                    | TypeScript method body                     |
 | `https://typemf.dev/generator`         | `dispatch`                      | overloaded operation         | condition that selects this overload       |
+| `https://typemf.dev/generator`         | `required`                      | operation                    | `true`: the return type is never `undefined` |
 | `https://typemf.dev/generator`         | `type`                          | data type                    | TypeScript type the data type maps to      |
 | `https://typemf.dev/generator/feature` | `get`, `set`, `unset`           | structural feature           | custom getter, setter and `eUnset` body    |
 | `https://typemf.dev/generator/import`  | `type`, `from`, `internal-from` | data type, operation, feature | symbol to import and where from           |
@@ -35,6 +36,10 @@ Values are used as written, without checks. An empty value counts as missing.
 ### Overloaded operations
 
 Operations of the same name in a class become one TypeScript method with an overload signature each. The implementation runs the body of the overload whose condition matches the arguments. The generator derives the conditions from the parameters: a missing parameter must be `undefined`, and where the overloads differ in a parameter's type, that type must be a primitive with a runtime test such as `typeof x === 'string'`. If it can't derive a condition, set `dispatch` on the overload: a TypeScript condition over the parameter names. If no overload has a body, two overloads get the same condition, or a condition can't be derived, the method throws when called.
+
+### Return types
+
+An operation's return type includes `undefined` when its lower bound is 0 and its type is not a primitive. Set `required` to `true` to leave `undefined` out without changing the lower bound, for an operation that always returns a value although its model says 0..1. Ecore's own `EFactory.create(eClass): EObject` does this: its lower bound is 0, as in EMF.
 
 ## Custom getters, setters and unset
 
@@ -54,7 +59,9 @@ Operations of the same name in a class become one TypeScript method with an over
 
 ## Data types
 
-A data type's TypeScript type is, in this order: the `type` detail of `https://typemf.dev/generator`, the data type's `instanceClassName`, or its name.
+A data type's TypeScript type is, in this order: the `type` detail of its `https://typemf.dev/generator` annotation; the `type` of Ecore's data type with the same `instanceClassName` (`int` → `EInt` → `number`, `java.util.Date` → `Date`, `org.eclipse.emf.ecore.resource.Resource` → `Resource`, imported from `@typemf/core`); its `instanceClassName` as written; its name. Without `instanceClassName`, the class EMF derives from `instanceTypeName` counts (`int`, or `java.util.List` for `java.util.List<E>`).
+
+A data type with a primitive Java class (`int`, `boolean`, `long`, `char`, …) is never `undefined` in generated code and starts at its zero; one of class `boolean` gets an `is` getter.
 
 If that type has to be imported, add an annotation with source `https://typemf.dev/generator/import`:
 
