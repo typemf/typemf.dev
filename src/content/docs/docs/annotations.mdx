@@ -42,7 +42,7 @@ Operations of the same name in a class become one TypeScript method with an over
 
 - A feature with only `get` has no stored value. The getter's result is cached until the model changes. For a many-valued feature, the getter returns a read-only list.
 - A feature with `get` and `set` is not cached. If one of the bodies uses `this._<feature name>`, the class gets that field to store the value.
-- A many-valued feature has no setter, and is unset by clearing its list, so `set` and `unset` on it are ignored.
+- A many-valued feature has no setter, and is unset by clearing its list, so `set` or `unset` on it is an error, and nothing is generated.
 - A custom setter or unset body replaces the generated notification logic too; sending notifications is up to the body. Hand them over with `this.eAddNotification(…)`: the body runs as one operation, so they are delivered after its last change, together with those of the other objects it changes. `this.eNotify(…)` delivers at once, even in the middle of an operation.
 - The unset body of Ecore's own `eType` calls its setter, as EMF's hand-written `unsetEType()` does, so `eUnset` notifies the setter's `SET` to `undefined`:
 
