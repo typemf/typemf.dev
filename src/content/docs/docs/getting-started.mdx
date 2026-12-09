@@ -68,7 +68,7 @@ util/LibrarySwitch.ts      visitor with supertype fallback
 util/LibraryTypeGuards.ts
 ```
 
-All files are regenerated on every run, so don't edit them. To customize a class, subclass its `Impl` class and pass a factory that creates your subclass to `LibraryPackageImpl.init(factory)`, before anything accesses `LibraryPackageImpl.eINSTANCE`.
+All files are regenerated on every run, so don't edit them. To customize a class, subclass its `Impl` class and pass a factory that creates your subclass to `LibraryPackageImpl.init(factory)`, before anything accesses `LibraryPackageImpl.eINSTANCE`. Once the package is built, `init()` with another factory throws; replace the factory with `setEFactoryInstance()` instead.
 
 ## The Library model
 
