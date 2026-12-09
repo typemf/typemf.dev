@@ -156,4 +156,6 @@ npx typemf-generate shapes.typemf-generator.json
 npx typemf-generate drawing.typemf-generator.json
 ```
 
-A value starting with `./` or `../` is the folder of the other package's generated code, relative to `outputDir`. Any other value is a module name that exports the package's types and its `PackageImpl`. Classifiers of Ecore need no entry. Supertypes from another package are not supported yet.
+A value starting with `./` or `../` is the folder of the other package's generated code, relative to `outputDir`. Any other value is a module name that exports the package's types and its `PackageImpl`. Classifiers of Ecore need no entry. Supertypes from another package are not supported yet, and files that refer to each other stop the generation.
+
+Any problem with one of the files stops the generation, such as a reference to a class that does not exist (`eSuperTypes="#//Nope"`), or a file that can't be read. A generic supertype (`eGenericSuperTypes`) counts as a supertype, without its type arguments.

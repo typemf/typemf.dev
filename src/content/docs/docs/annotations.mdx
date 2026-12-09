@@ -1,6 +1,6 @@
 ---
 title: Annotations
-description: The EAnnotations the typescript template set reads from a .ecore file - documentation, operation bodies, custom getters, setters and unset bodies, data type mappings and imports.
+description: The EAnnotations the typescript template set reads from a .ecore file - documentation, operation bodies, custom getters, setters, unset and isSet bodies, data type mappings and imports.
 ---
 
 The `typescript` template set reads `EAnnotation` details from the `.ecore` file. In the file, an annotation looks like this:
@@ -20,7 +20,7 @@ The `typescript` template set reads `EAnnotation` details from the `.ecore` file
 | `https://typemf.dev/generator`         | `dispatch`                      | overloaded operation         | condition that selects this overload       |
 | `https://typemf.dev/generator`         | `required`                      | operation                    | `true`: the return type is never `undefined` |
 | `https://typemf.dev/generator`         | `type`                          | data type                    | TypeScript type the data type maps to      |
-| `https://typemf.dev/generator/feature` | `get`, `set`, `unset`           | structural feature           | custom getter, setter and `eUnset` body    |
+| `https://typemf.dev/generator/feature` | `get`, `set`, `unset`, `isSet`  | structural feature           | custom getter, setter, `eUnset` and `eIsSet` body |
 | `https://typemf.dev/generator/import`  | `type`, `from`, `internal-from` | data type, operation, feature | symbol to import and where from           |
 
 Values are used as written, without checks. An empty value counts as missing.
@@ -47,14 +47,15 @@ Operations of the same name in a class become one TypeScript method with an over
 
 An operation without a type returns `void`, one with several values an `EList`. Any other return type includes `undefined` when the operation's lower bound is 0 and its type is not a primitive. Set `required` to `true` to leave `undefined` out without changing the lower bound, for an operation that always returns a value although its model says 0..1. Ecore's own `EFactory.create(eClass): EObject` does this: its lower bound is 0, as in EMF.
 
-## Custom getters, setters and unset
+## Custom getters, setters, unset and isSet
 
-`get` and `set` replace the generated getter and setter of a feature. The setter's parameter is `value`. `unset` replaces the feature's case in the generated `eUnset`.
+`get` and `set` replace the generated getter and setter of a feature. The setter's parameter is `value`. `unset` replaces the feature's case in the generated `eUnset`, and `isSet` its case in `eIsSet`: a body that returns whether the feature is set.
 
 - A feature with only `get` has no stored value. The getter's result is cached until the model changes. For a many-valued feature, the getter returns a read-only list.
 - A feature with `get` and `set` is not cached. If one of the bodies uses `this._<feature name>`, the class gets that field to store the value.
 - A many-valued feature has no setter, and is unset by clearing its list, so `set` or `unset` on it is an error, and nothing is generated.
 - A custom setter or unset body replaces the generated notification logic too; sending notifications is up to the body. Hand them over with `this.eAddNotification(…)`: the body runs as one operation, so they are delivered after its last change, together with those of the other objects it changes. `this.eNotify(…)` delivers at once, even in the middle of an operation.
+- Ecore's own `eType` and `eGenericType` have `isSet` bodies, as EMF: of the two, only `eGenericType` counts as set when it has type arguments or is a type parameter, otherwise only `eType`. So a file has only one of them.
 - The unset body of Ecore's own `eType` calls its setter, as EMF's hand-written `unsetEType()` does, so `eUnset` notifies the setter's `SET` to `undefined`:
 
 ```xml
