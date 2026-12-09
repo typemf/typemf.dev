@@ -156,7 +156,11 @@ npx typemf-generate shapes.typemf-generator.json
 npx typemf-generate drawing.typemf-generator.json
 ```
 
-A value starting with `./` or `../` is the folder of the other package's generated code, relative to `outputDir`. Any other value is a module name that exports the package's types and its `PackageImpl`. Classifiers of Ecore need no entry. Supertypes from another package are not supported yet.
+A value starting with `./` or `../` is the folder of the other package's generated code, relative to `outputDir`. Any other value is a module name that exports the package's types, its `Impl` classes and its `PackageImpl`. Classifiers of Ecore need no entry.
+
+A class can extend a class of another package, Ecore's included (`ENamedElement`, say), as its first or a later supertype. The interface extends the other interface, the `Impl` extends the other `Impl` (`ProgramImpl extends ModuleImpl`), and a later supertype is mixed in as within one package. Every package among its supertypes, also indirect ones (`Program extends base::Module`, `Module extends third::Named`), needs a `package-imports` entry, and so do the packages of the types of the features it mixes in. Generate the subclass's package again whenever the other package gains, loses or reorders features: the generated package checks this when it is built and throws otherwise. An explicit `EObject` supertype is kept, as in EMF.
+
+A class of another package with the name of a class of the package is named `<Package>_<Name>` in the generated code, as in EMF: with a class `Module` of its own and a supertype or reference type `base::Module`, the code imports `Module as Base_Module`, and the Switch has `caseModule` and `caseBase_Module`. When `Base_Module` is taken too, it is `Module_1`, as in EMF.
 
 Files may refer to each other, such as `a.ecore` and `b.ecore` with a reference and its `eOpposite` in the other file. Generate each one with its own config, with a `package-imports` entry for the other. The generated packages can be used in either order. A reference's `eOpposite` and `eKeys` in another package are kept in the generated package. Using one of the packages builds the others too, with their own factories: only the first `init(factory)` takes a custom factory, and the factories of the others are set with `setEFactoryInstance()`.
 
