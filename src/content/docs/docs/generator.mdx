@@ -105,7 +105,7 @@ Programs can register template sets with `registerTemplateSet`, or with `registe
 | `type-imports`    | object, `<nsURI>#<name>` → import | Which symbol to import for a data type. Overrides the import annotation of the data type.  |
 | `generate-ecore`  | boolean                   | The model is Ecore itself; generates the metamodel of `@typemf/core`.                             |
 
-An entry of `type-imports` has `type`, the symbol to import; `from`, the module other packages import it from; and `internal-from`, where the generated package itself imports it from (relative to its root when it starts with `./`; defaults to `from`):
+An entry of `type-imports` has `type`, the symbol to import; `from`, the module other packages import it from; and `internal-from`, where the generated code itself imports it from (relative to `outputDir` when it starts with `./`, also in a subpackage; defaults to `from`):
 
 ```json
 "options": {
@@ -117,6 +117,21 @@ An entry of `type-imports` has `type`, the symbol to import; `from`, the module 
   }
 }
 ```
+
+### Subpackages
+
+The subpackages of a package (`eSubpackages`) are generated with it, each as a package of its own, with its own package class, factory, Switch and type guards, into a folder named after it below its parent's: `memory/MemoryPackage.ts`, `memory/types/Record.ts`, and `memory/deep/…` for a subpackage of `memory`. The packages of one file import each other without `package-imports` entries.
+
+The parent's package class adds its subpackages, so `getESubpackages()` and `getESuperPackage()` are as in the file, whichever package is used first: using a subpackage builds its parent too, as in EMF. A package without classifiers still gets a package class, so that the tree stays as in the file; EMF generates nothing for it. As using one package builds the whole tree, only the first `init(factory)` of a tree takes a factory; replace the factory of another package of the tree with `setEFactoryInstance()`.
+
+Register each package that a model uses by its own nsURI, as with EMF's registry. Registering the parent doesn't register its subpackages:
+
+```ts
+resourceSet.getPackageRegistry().register(OuterPackageImpl.eINSTANCE);
+resourceSet.getPackageRegistry().register(MemoryPackageImpl.eINSTANCE);
+```
+
+The generation stops when a subpackage has no nsURI or nsPrefix, when two subpackages of one parent have the same name, when two packages of the file have the same nsURI, when two package classes would have the same name (a subpackage `model` of a package `model`), or when two generated files would have the same path, compared without case.
 
 ### Models across several files
 
@@ -156,7 +171,7 @@ npx typemf-generate shapes.typemf-generator.json
 npx typemf-generate drawing.typemf-generator.json
 ```
 
-A value starting with `./` or `../` is the folder of the other package's generated code, relative to `outputDir`. Any other value is a module name that exports the package's types, its `Impl` classes and its `PackageImpl`. Classifiers of Ecore need no entry.
+A value starting with `./` or `../` is the folder of the other package's generated code, relative to `outputDir`. Another file that refers into a subpackage (`href="outer.ecore#//memory/Record"`) needs an entry for the subpackage's nsURI, such as `"../outer/memory"`. Any other value is a module name that exports the package's types, its `Impl` classes and its `PackageImpl`. Classifiers of Ecore need no entry.
 
 A class can extend a class of another package, Ecore's included (`ENamedElement`, say), as its first or a later supertype. The interface extends the other interface, the `Impl` extends the other `Impl` (`ProgramImpl extends ModuleImpl`), and a later supertype is mixed in as within one package. Every package among its supertypes, also indirect ones (`Program extends base::Module`, `Module extends third::Named`), needs a `package-imports` entry, and so do the packages of the types of the features it mixes in. Generate the subclass's package again whenever the other package gains, loses or reorders features: the generated package checks this when it is built and throws otherwise. An explicit `EObject` supertype is kept, as in EMF.
 

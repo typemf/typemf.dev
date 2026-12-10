@@ -76,7 +76,7 @@ If the TypeScript type has to be imported, add an annotation with source `https:
 | --------------- | ----------------------------------------------------------------------------------------------- |
 | `type`          | The symbol to import. Without it, the annotation is ignored.                                    |
 | `from`          | The module other packages import it from.                                                       |
-| `internal-from` | Where the generated package itself imports it from, relative to its root when it starts with `./` or `../`. Defaults to `from`. |
+| `internal-from` | Where the generated code itself imports it from, relative to `outputDir` when it starts with `./` or `../`. Applies within the `.ecore` file, its subpackages included. Defaults to `from`. |
 
 ```xml
 <eClassifiers xsi:type="ecore:EDataType" name="Color">
