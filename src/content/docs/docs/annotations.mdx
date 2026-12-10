@@ -35,7 +35,7 @@ Values are used as written, without checks. An empty value counts as missing.
 
 ### Inherited operations
 
-A class can redefine an inherited operation with the same parameter types. Without a body, it inherits the body. Its return type can be narrower: a subclass, any class for `EObject`, any type for `EJavaObject`. With a narrower return type and no body, it throws when called. A body can call the inherited one, such as `super.describe()`, where `super` is the first supertype.
+A class can redefine an inherited operation with the same parameter types. Without a body, it inherits the body. Its return type can be narrower: a subclass, any class for `EObject`, any type for `EJavaObject`, and a data type with the same TypeScript type, such as `EDoubleObject` in place of a data type whose `type` is `number`. Enums and lists have to be the same. With another return type and no body, it throws when called. A body can call the inherited one, such as `super.describe()`, where `super` is the first supertype.
 
 Of an operation that several supertypes have, the last body counts. A feature's getter or setter implements an inherited operation of its name: the feature `definition` an operation `getDefinition()`.
 
@@ -45,7 +45,7 @@ Operations of the same name in a class become one TypeScript method with an over
 
 ### Return types
 
-An operation without a type returns `void`, one with several values an `EList`. Any other return type includes `undefined` when the operation's lower bound is 0 and its type is not a primitive. Set `required` to `true` to leave `undefined` out without changing the lower bound, for an operation that always returns a value although its model says 0..1. Ecore's own `EFactory.create(eClass): EObject` does this: its lower bound is 0, as in EMF.
+An operation without a type returns `void`, one with several values an `EList`. Any other return type includes `undefined` when the operation's lower bound is 0 and its type is not a primitive. A lower bound of 1 leaves it out, also of a type such as `EDoubleObject` whose TypeScript type is `number | undefined`: the operation returns `number`. Set `required` to `true` to leave `undefined` out without changing the lower bound, for an operation that always returns a value although its model says 0..1. Ecore's own `EFactory.create(eClass): EObject` does this: its lower bound is 0, as in EMF.
 
 ## Custom getters, setters, unset and isSet
 
